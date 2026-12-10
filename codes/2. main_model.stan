@@ -14,7 +14,7 @@ functions {
     return J;
   }
 
-  // calculation 
+  // calculation trajectory 
   //   week 1: devided observed equally
   array[] vector sim_gen(vector eps_v, array[] matrix Mn, array[] int step_id,
                          matrix immune, vector P_g, vector n_pop, real d_bias,
@@ -23,14 +23,14 @@ functions {
     gen[1] = 0.5 * y1;
     gen[2] = 0.5 * y1;
     for (k in 2:T) {
-      matrix[4, 4] M_k = Mn[step_id[k - 1]];   
+      matrix[4, 4] M_k = Mn[step_id[k]];   
       int g1 = 2 * k - 1;
       vector[4] s1;
       vector[4] s2;
-      // μ_{2k-1}  ←  calculate from second geeneration in previous week
+      // μ_{2k-1}  ←  calculate  from  pwsecond geeneration in previous week
       s1 = fmax(1 - immune[k]' - J_gen(g1, gen, P_g, n_pop, d_bias), 0);
       gen[g1] = diag_pre_multiply(s1, eps_v[k] * M_k) * gen[g1 - 1];
-      // μ__{2k} ←  calculate from first generation in same week
+      // μ__2k}) ←  calculate  from  first  generation   in same week
       s2 = fmax(1 - immune[k]' - J_gen(g1 + 1, gen, P_g, n_pop, d_bias), 0);
       gen[g1 + 1] = diag_pre_multiply(s2, eps_v[k] * M_k) * gen[g1];
     }
@@ -82,7 +82,7 @@ data {
   vector<lower=0>[4] n_pop;
   real<lower=0> eta;                       // waning rate per day（0.005）
   real<lower=0> d_bias;                     // diagnositc bias = 4 　
-  int<lower=0> lag_inf;                    // infection immunity; starts from date of infection
+  int<lower=0> lag_inf;                    // infection immunity; starts from date of infection 
 
   // --- counterfactual ---
   int<lower=0> C;
@@ -143,7 +143,7 @@ generated quantities {
   vector[4] death_obs_age;
   real death_obs;
   
-  // --- suceptible fraction （CF） ---
+  // --- suceptible fraction （observed） ---
   array[2 * T] vector[4] s_hat = s_gen(gen, immune, P_g, n_pop, d_bias, T);
   array[2 * T] vector[4] J_hat;            //  immunity owing to infectio during analysis period 
   array[2 * T] vector[4] s_raw;            // raw  s = 1 - immune - J
@@ -177,7 +177,7 @@ generated quantities {
    // R_g per generation 
   for (g in 1:(2 * T)) {
     int k  = (g + 1) %/% 2;
-    int Mi = step_id[max(k - 1, 1)];
+    int Mi = step_id[k];
     R[g] = rho_K(s_hat[g], eps[k], Mn[Mi]);
   }
 
@@ -206,7 +206,7 @@ generated quantities {
     // R_g^CF per generation 
     for (g in 1:(2 * T)) {
       int k  = (g + 1) %/% 2;
-      int Mi = step_id[max(k - 1, 1)];
+       int Mi = step_id[k];
       R_cf[g, c] = rho_K(s_hat_cf[c, g], eps_cf[k, c], Mn[Mi]);
     }
 
@@ -216,7 +216,7 @@ generated quantities {
       y_rep_cf[c, k] = poisson_rng(mu_cf[c, k]);
       if (k >= sum_start) cum_cf[c] += mu_cf[c, k];
     }
-    //deaths 
+    //deaths
     death_cf_age[c] = cum_cf[c] .* cfr;
     death_cf[c]     = sum(death_cf_age[c]);
     death_diff[c]   = death_cf[c] - death_obs;
