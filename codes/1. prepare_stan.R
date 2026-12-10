@@ -4,7 +4,6 @@ library(ggplot2); library(posterior); library(tibble)
 library(patchwork)
 rm(list = ls())
 
-setwd("~/Library/CloudStorage/Dropbox/Nagata_maskrevoke_2024/Edit_counterfactual/reconstruct")
 data <- read.csv("tokyo_case_wave9.csv")
 pop  <- read.csv("tokyo_pop_2023.csv")
 CFR <- read.csv("CFR_yamanashi.csv")
@@ -69,7 +68,6 @@ imm_pre <- outer(exp(- eta_w * (0:(T - 1))), p0)         # T × 4、first week  
 vac_week$date <- as.Date(vac_week$date)           
 model_dates   <- as.Date(data$date)                # 2023-4-3
 
-# data の週に合わせて並べる（日付で突き合わせ）
 idx <- match(model_dates, vac_week$date)
 stopifnot(!anyNA(idx))                             
 
@@ -170,8 +168,6 @@ stan_data <- list(
   step_id   = step_id,
   M         = A_norm,
   Y         = Y,
-  
-  #population 
   n_pop = c(n_0019, n_2039, n_4059, n_60),
   d_bias = 4,  #diagnostic bias: 4 times observed 
   lag_inf = 0,
@@ -201,23 +197,3 @@ fit <- mod$sample(
 )
 
 fit$diagnostic_summary()
-
-# ---- save data  ------------------------------------------------
-out_dir <- "fit_results_preBQ_CDC_1"
-dir.create(out_dir, showWarnings = FALSE)
-tag <- format(Sys.time(), "%Y%m%d_%H%M")            
-
-# 1. fit 全体（全ドロー・診断・メタデータを含む）
-fit$save_object(file = file.path(out_dir, paste0("fit_", tag, ".rds")))
-
-# 2. 再現用：入力データ・初期値関数・Stanコード・実行環境
-saveRDS(list(stan_data  = stan_data,
-             init_fun   = init_fun,
-             stan_code  = mod$code(),
-             seed       = 123,
-             cmdstan    = cmdstanr::cmdstan_version(),
-             session    = sessionInfo()),
-        file.path(out_dir, paste0("inputs_", tag, ".rds")))
-
-# 3. （任意）CmdStan の出力CSVも残す
-fit$save_output_files(dir = out_dir, basename = paste0("draws_", tag))
