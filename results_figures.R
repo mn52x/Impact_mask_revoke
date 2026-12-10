@@ -1,8 +1,6 @@
 library(ggplot2); library(dplyr); library(patchwork)
 
-setwd("~/Library/CloudStorage/Dropbox/Nagata_maskrevoke_2024/Edit_counterfactual/reconstruct/fit_results_preBQ_CDC_1")
-fit    <- readRDS("fit_20261210_1614.rds")
-inputs <- readRDS("inputs_20261210_1614.rds")
+#run "prepare_stan" and "main_model" before this code 
 stan_data <- inputs$stan_data
 
 fit$summary(c("eps", "alpha_s", "beta_s", "gamma_s"))
@@ -15,7 +13,7 @@ cfr_vec   <- stan_data$cfr
 sum_start <- stan_data$sum_start
 
 reduction <- stan_data$reduction
-colnames(reduction) <- c("keep", "m75", "m50", "m25", "linear25", "quad25")   # 作成時と同じ順番
+colnames(reduction) <- c("keep", "m75", "m50", "m25", "linear25", "quad25")   
 
 age_lab  <- c("0-19", "20-39", "40-59", "60+")
 scen_lab <- c("observed", colnames(reduction))
@@ -25,7 +23,7 @@ data <- read.csv("tokyo_case_wave9.csv")
 
 q95 <- function(x) quantile(x, probs = c(0.025, 0.975))
 
-week_dates <- as.Date(data$date)                     # 各週の初日（月曜）
+week_dates <- as.Date(data$date)                     
 
 # variable names  "x[i,j]" / "x[c,i,j]"  to column 
 tidy_summary <- function(var, idx_names, ...) {
@@ -113,13 +111,13 @@ est_all <- bind_rows(
 
 write.csv(est_all, "weekly_estimates_with_CrI_PI.csv", row.names = FALSE)
 
-# ---- 世代ごとの感染者数 ----------------------------------------
+# ---- infections per generation  ----------------------------------------
 gen_obs <- tidy_summary("gen", c("gen", "age")) |>
   mutate(scenario = "observed") |>
   select(-variable)
 
 gen_list <- list(gen_obs)
-if ("gen_cf" %in% fit$metadata()$stan_variables) {            # GQ に gen_cf を足した場合
+if ("gen_cf" %in% fit$metadata()$stan_variables) {            
   gen_cf <- tidy_summary("gen_cf", c("scen", "gen", "age")) |>
     mutate(scenario = colnames(reduction)[scen]) |>
     select(-variable, -scen)
