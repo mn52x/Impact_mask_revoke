@@ -107,7 +107,7 @@ max_eig <- max(eig_vals)
 A_norm <- A/max_eig #normalize
 
 # step for matrix Q (diag(alpha, beta, gamma, 1))
-step_id <- as.integer(cut(1:T, breaks = c(0, 17, 23, T)))   # 1=A, 2=B, 3=C
+step_id <- as.integer(cut(1:T, breaks = c(0, 16, 22, T)))   # 1=A, 2=B, 3=C
 stopifnot(!anyNA(step_id))
 
 ##--- Mask effect: eta ------
