@@ -14,7 +14,7 @@ functions {
     return J;
   }
 
-  // calculation trajectory 
+  // calculation 
   //   week 1: devided observed equally
   array[] vector sim_gen(vector eps_v, array[] matrix Mn, array[] int step_id,
                          matrix immune, vector P_g, vector n_pop, real d_bias,
@@ -27,10 +27,10 @@ functions {
       int g1 = 2 * k - 1;
       vector[4] s1;
       vector[4] s2;
-      // μ_{2k-1}  ←  calculate  from  pwsecond geeneration in previous week
+      // μ_{2k-1}  ←  calculate from second geeneration in previous week
       s1 = fmax(1 - immune[k]' - J_gen(g1, gen, P_g, n_pop, d_bias), 0);
       gen[g1] = diag_pre_multiply(s1, eps_v[k] * M_k) * gen[g1 - 1];
-      // μ__2k}) ←  calculate  from  first  generation   in same week
+      // μ__{2k} ←  calculate from first generation in same week
       s2 = fmax(1 - immune[k]' - J_gen(g1 + 1, gen, P_g, n_pop, d_bias), 0);
       gen[g1 + 1] = diag_pre_multiply(s2, eps_v[k] * M_k) * gen[g1];
     }
@@ -77,12 +77,12 @@ data {
   matrix<lower=0>[4, 4] M;                 // original NGM from Sung-mok el al.,
   array[T, 4] int<lower=0> Y;              // origianl 
 
-  // --- 感受性 ---
+  // --- suceptibles ---
   matrix<lower=0, upper=1>[T, 4] immune;   // immunity function H_a (k)
   vector<lower=0>[4] n_pop;
   real<lower=0> eta;                       // waning rate per day（0.005）
   real<lower=0> d_bias;                     // diagnositc bias = 4 　
-  int<lower=0> lag_inf;                    // get protection 2 weeks after vaccination
+  int<lower=0> lag_inf;                    // infection immunity; starts from date of infection
 
   // --- counterfactual ---
   int<lower=0> C;
@@ -216,7 +216,7 @@ generated quantities {
       y_rep_cf[c, k] = poisson_rng(mu_cf[c, k]);
       if (k >= sum_start) cum_cf[c] += mu_cf[c, k];
     }
-    //死亡数
+    //deaths 
     death_cf_age[c] = cum_cf[c] .* cfr;
     death_cf[c]     = sum(death_cf_age[c]);
     death_diff[c]   = death_cf[c] - death_obs;
