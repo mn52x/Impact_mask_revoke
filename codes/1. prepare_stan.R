@@ -8,7 +8,7 @@ data <- read.csv("tokyo_case_wave9.csv")
 pop  <- read.csv("tokyo_pop_2023.csv")
 CFR <- read.csv("CFR_yamanashi.csv")
 sero <- read.csv("sero_4age_BQvalue.csv")
-vac_week <- read.csv("vaccine_weekly_4age.csv")
+vac_week <- read.csv("vaccine_weekly_4age_booster.csv")
 
 age_lab <- c("0-19", "20-39", "40-59", "60+")
 
@@ -32,9 +32,6 @@ Y <- round(Y)
 storage.mode(Y) <- "integer"
 
 T <- nrow(data)
-
-#
-fix_end <- 3   # 2023/4/17
 
 # ============================================================
 #  immunity function H_a (k) ; other than immune population owing to infection during study period
@@ -161,22 +158,22 @@ init_fun <- function() list(
   q        = matrix(1.1, nrow = 3, ncol = 3)
 )
 
-
 stan_data <- list(
   T         = T,
   S         = 3,
   step_id   = step_id,
   M         = A_norm,
   Y         = Y,
+  
+  #population 
   n_pop = c(n_0019, n_2039, n_4059, n_60),
   d_bias = 4,  #diagnostic bias: 4 times observed 
-  lag_inf = 0,
+  lag_inf = 0, # infection immunity; starts from date of infection
   
   #immune 
   immune   =  immune,
   eta     = eta,
   
-  fix_end   = fix_end,
   C         = ncol(reduction),
   reduction = unname(reduction),
   cfr       = cfr_vec,
@@ -195,5 +192,3 @@ fit <- mod$sample(
   iter_sampling   = 1000,
   seed            = 123
 )
-
-fit$diagnostic_summary()
