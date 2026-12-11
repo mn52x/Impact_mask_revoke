@@ -1,9 +1,9 @@
 library(ggplot2); library(dplyr); library(patchwork)
+library(cmdstanr); library(tidyr); library(stringr); library(tibble)
 
 #run "prepare_stan" and "main_model" before this code 
 stan_data <- inputs$stan_data
-
-fit$summary(c("eps", "alpha_s", "beta_s", "gamma_s"))
+data <- read.csv("tokyo_case_wave9.csv")
 
 # set data
 T         <- stan_data$T
@@ -13,17 +13,14 @@ cfr_vec   <- stan_data$cfr
 sum_start <- stan_data$sum_start
 
 reduction <- stan_data$reduction
-colnames(reduction) <- c("keep", "m75", "m50", "m25", "linear25", "quad25")   
+colnames(reduction) <- c("keep", "m75", "m50", "m25", "linear25", "quad25")   # 作成時と同じ順番
 
 age_lab  <- c("0-19", "20-39", "40-59", "60+")
 scen_lab <- c("observed", colnames(reduction))
 
-# date and cases
-data <- read.csv("tokyo_case_wave9.csv")
-
 q95 <- function(x) quantile(x, probs = c(0.025, 0.975))
 
-week_dates <- as.Date(data$date)                     
+week_dates <- as.Date(data$date)                    
 
 # variable names  "x[i,j]" / "x[c,i,j]"  to column 
 tidy_summary <- function(var, idx_names, ...) {
@@ -111,13 +108,13 @@ est_all <- bind_rows(
 
 write.csv(est_all, "weekly_estimates_with_CrI_PI.csv", row.names = FALSE)
 
-# ---- infections per generation  ----------------------------------------
+# ---- infections by generation ----------------------------------------
 gen_obs <- tidy_summary("gen", c("gen", "age")) |>
   mutate(scenario = "observed") |>
   select(-variable)
 
 gen_list <- list(gen_obs)
-if ("gen_cf" %in% fit$metadata()$stan_variables) {            
+if ("gen_cf" %in% fit$metadata()$stan_variables) {            # GQ に gen_cf を足した場合
   gen_cf <- tidy_summary("gen_cf", c("scen", "gen", "age")) |>
     mutate(scenario = colnames(reduction)[scen]) |>
     select(-variable, -scen)
@@ -315,6 +312,29 @@ decomp_all |>
   filter(component == "s_raw", lwr < 0) |>
   select(scenario, age, gen, date, median, lwr)
 
+# population (e-stat)
+n_tokyo <- c(2055000, 3796000, 4251000, 3985000 ) 
+n_japan <- c(19669000,26144000, 34809000, 43732000 )                                  
+ratio   <- n_japan / n_tokyo                        
+
+dr_nat <- fit$draws(c("death_obs_age", "death_cf_age"), format = "draws_matrix")
+
+nat_diff <- bind_rows(lapply(seq_along(colnames(reduction)), function(c) {
+  obs_v <- paste0("death_obs_age[", 1:4, "]")
+  cf_v  <- paste0("death_cf_age[", c, ",", 1:4, "]")
+  obs_nat <- as.numeric(dr_nat[, obs_v] %*% ratio)  
+  cf_nat  <- as.numeric(dr_nat[, cf_v]  %*% ratio)
+  d <- cf_nat - obs_nat
+  tibble(scenario   = colnames(reduction)[c],
+         obs_median = median(obs_nat),
+         cf_median  = median(cf_nat),
+         diff_median = median(d),
+         diff_lwr    = unname(quantile(d, 0.025)),
+         diff_upr    = unname(quantile(d, 0.975)))
+}))
+nat_diff
+write.csv(nat_diff, "diff_nation.csv", row.names = FALSE)
+
 # ============================================================
 # Fig. 2 / Fig. 3 
 # ============================================================
@@ -437,7 +457,7 @@ panel_fig3 <- function(a) {
     x_scale + y_scale(ymax3) + axis_labs +
     ggtitle(age_title[[a]]) + theme_paper +
     theme(legend.background = element_blank(),
-          legend.position.inside = c(0.98, 0.98),     
+          legend.position.inside = c(0.5, 0.98),     
           legend.justification   = c(1, 1))
 }
 
@@ -445,7 +465,7 @@ fig3 <- wrap_plots(lapply(age_lab, panel_fig3), ncol = 2) +
   plot_annotation(tag_levels = "A")
 fig3
 
-ggsave("Fig3_counterfactual_PI.tiff", fig3, 
+ggsave("Fig3_counterfactual_CI.tiff", fig3, 
        width = 180, height = 220, 
        units = "mm", dpi = 300, bg = "white")
 
