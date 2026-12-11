@@ -1,7 +1,8 @@
+#run "prepare_stan" and "main_model" to get sampiling result before this code 
+
 library(ggplot2); library(dplyr); library(patchwork)
 library(cmdstanr); library(tidyr); library(stringr); library(tibble)
 
-#run "prepare_stan" and "main_model" before this code 
 stan_data <- inputs$stan_data
 data <- read.csv("tokyo_case_wave9.csv")
 
