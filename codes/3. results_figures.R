@@ -14,7 +14,7 @@ cfr_vec   <- stan_data$cfr
 sum_start <- stan_data$sum_start
 
 reduction <- stan_data$reduction
-colnames(reduction) <- c("keep", "m75", "m50", "m25", "linear25", "quad25")   # 作成時と同じ順番
+colnames(reduction) <- c("keep", "m75", "m50", "m25", "linear25", "quad25")   
 
 age_lab  <- c("0-19", "20-39", "40-59", "60+")
 scen_lab <- c("observed", colnames(reduction))
