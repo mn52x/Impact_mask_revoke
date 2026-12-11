@@ -1,4 +1,4 @@
-/ ============================================================
+// ============================================================
 // model by generation : 
 //   week k; first generatation; g = 2k-1、 second generatation; g = 2k
 //   K_k^{(j)} = diag(s_g) eps_k M'/rho(M')
