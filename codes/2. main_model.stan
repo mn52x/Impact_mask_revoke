@@ -1,4 +1,4 @@
-// ============================================================
+/ ============================================================
 // model by generation : 
 //   week k; first generatation; g = 2k-1、 second generatation; g = 2k
 //   K_k^{(j)} = diag(s_g) eps_k M'/rho(M')
@@ -77,7 +77,7 @@ data {
   matrix<lower=0>[4, 4] M;                 // original NGM from Sung-mok el al.,
   array[T, 4] int<lower=0> Y;              // origianl 
 
-  // --- suceptibles ---
+  // --- suceptible ---
   matrix<lower=0, upper=1>[T, 4] immune;   // immunity function H_a (k)
   vector<lower=0>[4] n_pop;
   real<lower=0> eta;                       // waning rate per day（0.005）
