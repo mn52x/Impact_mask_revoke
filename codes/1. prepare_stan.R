@@ -93,10 +93,10 @@ write.csv(immune_df, "immune_weekly_4age_preBA_CDC.csv", row.names = FALSE)
 
 #-----original NGM from Sung-mok el al.,
 A <- matrix(
-  c(0.69, 0.11, 0.14, 0.04, 
-    0.37, 0.87, 0.52, 0.24, 
-    0.34, 0.38, 0.51, 0.22, 
-    0.11, 0.22, 0.28, 0.50), 
+  c(0.69, 0.37, 0.34, 0.11,
+    0.11, 0.87, 0.38, 0.22,
+    0.14, 0.52, 0.51, 0.28,
+    0.04, 0.24, 0.22, 0.50), 
   nrow = 4, ncol = 4, byrow = TRUE
 )
 eig_vals <- eigen(A)$values
