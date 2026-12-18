@@ -3,9 +3,6 @@
 library(ggplot2); library(dplyr); library(patchwork)
 library(cmdstanr); library(tidyr); library(stringr); library(tibble)
 
-stan_data <- inputs$stan_data
-data <- read.csv("tokyo_case_wave9.csv")
-
 # set data
 T         <- stan_data$T
 Y         <- stan_data$Y
