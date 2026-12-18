@@ -89,7 +89,7 @@ stopifnot(all(immune >= 0 & immune < 1))
 immune_df <- data.frame(week = 1:T,
                         date = as.Date("2023-04-03") + 7 * (0:(T - 1)),
                         pre = imm_pre, vac = imm_vac, immune = immune)
-write.csv(immune_df, "immune_weekly_4age_preBA_CDC.csv", row.names = FALSE)
+write.csv(immune_df, "immune_weekly_4age_pre.csv", row.names = FALSE)
 
 #-----original NGM from Sung-mok el al.,
 A <- matrix(
