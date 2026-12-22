@@ -60,7 +60,7 @@ imm_pre <- outer(exp(- eta_w * (0:(T - 1))), z0)         # T × 4、first week  
 # ---- 2. vaccination durig analysis period ----
 #   P_v(d) = 0 (d < 2)、exp(-7ηd(-2)) (d ≥ 2)   d = k - u（
 vac_week$date <- as.Date(vac_week$date)           
-model_dates   <- as.Date(data$date)                # 2023-4-3
+model_dates   <- as.Date(data$date)                
 
 idx <- match(model_dates, vac_week$date)
 stopifnot(!anyNA(idx))                             
