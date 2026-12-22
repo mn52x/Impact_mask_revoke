@@ -638,5 +638,3 @@ figS1
 ggsave("FigS1_Rk.tiff", figS1,
        width = 90, height = 60, 
        units = "mm", dpi = 300, bg = "white")
-
-
