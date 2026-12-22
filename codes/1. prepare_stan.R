@@ -33,9 +33,6 @@ storage.mode(Y) <- "integer"
 
 T <- nrow(data)
 
-# ============================================================
-#  immunity function H_a (k) ; other than immune population owing to infection during study period
-# ============================================================
 eta   <- 0.005          # waning rate of third dose vaccine effectiveness per day（Sasanami et al., 2023）
 eta_w <- eta * 7        # reduction rate per week 
 # vaccine effect for vaccination during period（Link-Gelles R et al, 2023, MMWR）
@@ -52,13 +49,13 @@ stopifnot(length(m_vac) == 4, all(names(m_vac) == age4))
 # ---- 1. The proportion of age group a that was immune owing to prior infection and vaccination, p_0
 #------（ADB at Apr 5,2023/ against BQ1.1/ infection and vaccination） ----------
 #   population-weighted 
-p0 <- c(a0019 = sero[, "X19"], # 20s values
+z0 <- c(a0019 = sero[, "X19"], # 20s values
         a2039 = sero[, "X2039"], 
         a4059 = sero[, "X4059"], 
         a60 = sero[, "X60"])   
 #i0 <- i0 * exp(eta * 2)                                 
-stopifnot(!anyNA(p0), all(p0 > 0 & p0 < 1))
-imm_pre <- outer(exp(- eta_w * (0:(T - 1))), p0)         # T × 4、first week  = p0
+stopifnot(!anyNA(z0), all(z0 > 0 & z0 < 1))
+imm_pre <- outer(exp(- eta_w * (0:(T - 1))), z0)         # T × 4、first week  = z0
 
 # ---- 2. vaccination durig analysis period ----
 #   P_v(d) = 0 (d < 2)、exp(-7ηd(-2)) (d ≥ 2)   d = k - u（
@@ -81,7 +78,7 @@ for (k in (lag_v + 1):T) {                         # immunity appears from week 
   }
 }
 
-# ---- total immunity----------
+# ---- total immunity ----------
 immune <- imm_pre + imm_vac
 colnames(immune) <- age4
 stopifnot(all(immune >= 0 & immune < 1))
@@ -89,7 +86,7 @@ stopifnot(all(immune >= 0 & immune < 1))
 immune_df <- data.frame(week = 1:T,
                         date = as.Date("2023-04-03") + 7 * (0:(T - 1)),
                         pre = imm_pre, vac = imm_vac, immune = immune)
-write.csv(immune_df, "immune_weekly_4age_pre.csv", row.names = FALSE)
+write.csv(immune_df, "immune_weekly_4age_preBQ_CDC.csv", row.names = FALSE)
 
 #-----original NGM from Sung-mok el al.,
 A <- matrix(
@@ -158,6 +155,7 @@ init_fun <- function() list(
   q        = matrix(1.1, nrow = 3, ncol = 3)
 )
 
+
 stan_data <- list(
   T         = T,
   S         = 3,
@@ -174,6 +172,7 @@ stan_data <- list(
   immune   =  immune,
   eta     = eta,
   
+  #fix_end   = fix_end,
   C         = ncol(reduction),
   reduction = unname(reduction),
   cfr       = cfr_vec,
@@ -181,7 +180,7 @@ stan_data <- list(
 )
 
 #fit
-mod <- cmdstan_model("revoke_reconst_gen.stan")
+mod <- cmdstan_model("main_model.stan")
 
 fit <- mod$sample(
   data            = stan_data,
@@ -192,3 +191,5 @@ fit <- mod$sample(
   iter_sampling   = 1000,
   seed            = 123
 )
+
+fit$diagnostic_summary()
